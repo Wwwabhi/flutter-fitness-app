@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Primary colors
-  static const Color primary = Color(0xff9DCEFF);      // light blue
+  static const Color primary = Color.fromARGB(255, 0, 0, 0);      // light blue
   static const Color secondary = Color(0xffEEA4CE);    // pink
 
   // Neutral colors  
