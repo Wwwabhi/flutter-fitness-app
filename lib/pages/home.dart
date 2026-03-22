@@ -1,3 +1,4 @@
+
 import 'package:fitness/models/category_model.dart';
 import 'package:fitness/models/diet_model.dart';
 import 'package:fitness/models/popular_model.dart';
@@ -10,8 +11,6 @@ import 'category_page.dart';
 import 'package:fitness/providers/post_provider.dart';
 import 'package:provider/provider.dart';
 
-//import 'package:fitness/models/pancake_model.dart';
-
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -23,6 +22,8 @@ class _HomePageState extends State<HomePage> {
   int selectedCategoryIndex = 0;
   int selectedDietIndex = 0;
   int selectedPopularDietIndex = 0;
+  String searchQuery = '';
+  TextEditingController searchController = TextEditingController();
 
   final List<CategoryModel> categories = CategoryModel.getCategories();
   final List<DietModel> diets = DietModel.getDiets();
@@ -34,18 +35,14 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: appBar(),
       backgroundColor: AppColors.background,
-      
       body: ListView(
         children: [
           Consumer<PostProvider>(
-  builder: (context, postProvider, child) {
-    return Text('Total posts: ${postProvider.posts.length}');
-  },
-),
-          _searchField(),
-          const SizedBox(
-            height: 16,
+            builder: (context, postProvider, child) {
+              return Text('Total posts: ${postProvider.posts.length}');
+            },
           ),
+          _searchField(),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ElevatedButton(
@@ -106,7 +103,8 @@ class _HomePageState extends State<HomePage> {
                         selectedPopularDietIndex = index;
                       });
                     },
-                    child: Container(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
                       width: 200,
                       decoration: BoxDecoration(
                           color: color,
@@ -114,11 +112,13 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          Container(
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
                             width: 50,
                             height: 50,
                             decoration: const BoxDecoration(
-                                color: AppColors.background, shape: BoxShape.circle),
+                                color: AppColors.background,
+                                shape: BoxShape.circle),
                             child: Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: SvgPicture.asset(
@@ -157,7 +157,9 @@ class _HomePageState extends State<HomePage> {
           child: Text(
             'Recommendation for Diet',
             style: TextStyle(
-                color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(
@@ -181,38 +183,44 @@ class _HomePageState extends State<HomePage> {
               return GestureDetector(
                 onTap: () {
                   setState(() {
-                    selectedDietIndex = index; // update selection
+                    selectedDietIndex = index;
                   });
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => HoneyPancake(
-                              title: diets[index]
-                                  .name // pass the name of tapped diet
-                              )));
+                              title: diets[index].name,
+                              iconPath: diets[index].iconPath,
+                            )));
                 },
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   width: 200,
                   decoration: BoxDecoration(
                       color: color, borderRadius: BorderRadius.circular(16)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Container(
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
                         width: 50,
                         height: 50,
                         decoration: const BoxDecoration(
-                            color: AppColors.background, shape: BoxShape.circle),
+                            color: AppColors.background,
+                            shape: BoxShape.circle),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
-                          child: SvgPicture.asset(diets[index].iconPath),
+                          child: Hero(
+                            tag: 'diet-${diets[index].name}',
+                            child: SvgPicture.asset(diets[index].iconPath),
+                          ),
                         ),
                       ),
                       Text(
                         diets[index].name,
                         style: const TextStyle(
                             fontWeight: FontWeight.w400,
-                          color: AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                             fontSize: 16),
                       )
                     ],
@@ -235,7 +243,9 @@ class _HomePageState extends State<HomePage> {
           child: Text(
             'Category',
             style: TextStyle(
-                color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600),
           ),
         ),
         const SizedBox(
@@ -259,28 +269,30 @@ class _HomePageState extends State<HomePage> {
               return GestureDetector(
                 onTap: () {
                   setState(() {
-                    selectedCategoryIndex = index; // update selection
+                    selectedCategoryIndex = index;
                   });
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => CategoryPage(
-                              title: categories[index]
-                                  .name // pass the name of tapped category
-                              )));
+                              title: categories[index].name
+                            )));
                 },
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   width: 100,
                   decoration: BoxDecoration(
                       color: color, borderRadius: BorderRadius.circular(16)),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Container(
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
                         width: 50,
                         height: 50,
                         decoration: const BoxDecoration(
-                            color: AppColors.background, shape: BoxShape.circle),
+                            color: AppColors.background,
+                            shape: BoxShape.circle),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: SvgPicture.asset(categories[index].iconPath),
@@ -314,6 +326,12 @@ class _HomePageState extends State<HomePage> {
             spreadRadius: 0.0)
       ]),
       child: TextField(
+        controller: searchController,
+        onChanged: (value) {
+          setState(() {
+            searchQuery = value;
+          });
+        },
         decoration: InputDecoration(
             filled: true,
             fillColor: AppColors.background,
@@ -356,14 +374,17 @@ class _HomePageState extends State<HomePage> {
       title: const Text(
         'Breakfast',
         style: TextStyle(
-            color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold),
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold),
       ),
       backgroundColor: AppColors.background,
       elevation: 0.0,
       centerTitle: true,
       leading: GestureDetector(
         onTap: () {},
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           margin: const EdgeInsets.all(10),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -379,7 +400,8 @@ class _HomePageState extends State<HomePage> {
       actions: [
         GestureDetector(
           onTap: () {},
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             margin: const EdgeInsets.all(10),
             alignment: Alignment.center,
             width: 37,
